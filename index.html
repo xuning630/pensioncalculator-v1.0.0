@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="养老金预测">
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="apple-touch-icon" href="app-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="app-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="app-icon.png">
+<link rel="apple-touch-icon" sizes="167x167" href="app-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f46e5">
+<title>社保养老金预测 & 灵活就业预算工具</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-light: #818cf8;
+    --primary-dark: #3730a3;
+    --accent: #06b6d4;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.04);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,.1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: .35rem; }
+  .header p { opacity: .85; font-size: .95rem; }
+  .container { max-width: 900px; margin: -1.5rem auto 2rem; padding: 0 1rem; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .card-title .icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .95rem; flex-shrink: 0;
+  }
+  .icon-blue { background: #eef2ff; color: var(--primary); }
+  .icon-green { background: #ecfdf5; color: var(--success); }
+  .icon-amber { background: #fffbeb; color: var(--warning); }
+  .icon-cyan { background: #ecfeff; color: var(--accent); }
+
+  .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .form-group { flex: 1; min-width: 200px; }
+  .form-group label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: .3rem;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: .6rem .75rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: .95rem;
+    color: var(--text);
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+  }
+  .form-group .hint {
+    font-size: .75rem;
+    color: var(--text-secondary);
+    margin-top: .2rem;
+  }
+  .form-group input::placeholder { color: #cbd5e1; }
+
+  .segment-card {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: .75rem;
+    position: relative;
+    transition: border-color .2s;
+  }
+  .segment-card:hover { border-color: var(--primary-light); }
+  .segment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .75rem;
+  }
+  .segment-number {
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: #eef2ff;
+    padding: .2rem .65rem;
+    border-radius: 6px;
+  }
+  .btn-remove {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: .85rem;
+    padding: .25rem .5rem;
+    border-radius: 6px;
+    transition: background .15s;
+  }
+  .btn-remove:hover { background: #fef2f2; }
+
+  .btn-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    width: 100%;
+    padding: .7rem;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    background: none;
+    color: var(--text-secondary);
+    font-size: .9rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-add:hover {
+    border-color: var(--primary-light);
+    color: var(--primary);
+    background: #f5f3ff;
+  }
+
+  .btn-calc {
+    display: block;
+    width: 100%;
+    padding: .85rem;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    box-shadow: 0 4px 14px rgba(79,70,229,.3);
+  }
+  .btn-calc:hover { opacity: .92; }
+  .btn-calc:active { transform: scale(.99); }
+
+  .result-section { display: none; }
+  .result-section.visible { display: block; }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  @media (max-width: 600px) {
+    .result-grid { grid-template-columns: 1fr; }
+    .form-group { min-width: 100% !important; }
+    .card { padding: 1.25rem; }
+  }
+
+  .result-card {
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .result-card.blue { background: linear-gradient(135deg, #eef2ff, #e0e7ff); }
+  .result-card.green { background: linear-gradient(135deg, #ecfdf5, #d1fae5); }
+  .result-card.cyan { background: linear-gradient(135deg, #ecfeff, #cffafe); }
+  .result-card.amber { background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+
+  .result-card .label {
+    font-size: .8rem;
+    color: var(--text-secondary);
+    margin-bottom: .35rem;
+  }
+  .result-card .value {
+    font-size: 1.65rem;
+    font-weight: 700;
+  }
+  .result-card.blue .value { color: var(--primary); }
+  .result-card.green .value { color: var(--success); }
+  .result-card.cyan .value { color: #0891b2; }
+  .result-card.amber .value { color: #d97706; }
+  .result-card .unit { font-size: .85rem; font-weight: 400; }
+
+  .detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+  }
+  .detail-table th {
+    text-align: left;
+    padding: .55rem .75rem;
+    background: #f8fafc;
+    color: var(--text-secondary);
+    font-weight: 500;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .detail-table td {
+    padding: .55rem .75rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .detail-table tr:last-child td { border-bottom: none; }
+  .detail-table .text-right { text-align: right; }
+  .detail-table .total-row { font-weight: 600; background: #f8fafc; }
+
+  .formula-box {
+    background: #f8fafc;
+    border-left: 3px solid var(--primary-light);
+    padding: .75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: .82rem;
+    color: var(--text-secondary);
+    margin-top: 1rem;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .formula-box strong { color: var(--text); }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: .8rem;
+    margin-top: .5rem;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  .footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--text-secondary);
+    font-size: .8rem;
+  }
+
+  @media (max-width: 600px) {
+    .detail-table { font-size: .78rem; }
+    .detail-table th, .detail-table td { padding: .4rem .45rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>社保养老金预测工具</h1>
+  <p>估算退休养老金 & 灵活就业缴费预算</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">
+      <span class="icon icon-blue">&#x1F4CB;</span> 已缴纳信息
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>截止目前缴费月数</label>
+        <input type="number" id="paidMonths" placeholder="例如：120" min="0" step="1" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label>截止目前缴费平均系数</label>
+        <input type="number" id="paidCoefficient" placeholder="例如：0.8" min="0" step="0.01" inputmode="decimal">
+        <div class="hint">可通过粤省事小程序查询</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>截止目前社保养老金账户余额（元）</label>
+        <input type="number" id="accountBalance" placeholder="例如：50000" min="0" step="0.01" inputmode="decimal">
+        <div class="hint">可通过粤省事小程序查询</div>
+      </div>
+      <div class="form-group">
+        <label>退休时省上年度全口径城镇单位就业人员月平均工资（元）</label>
+        <input type="number" id="provincialSalary" placeholder="15000" value="15000" min="0" step="100" inputmode="numeric">
+        <div class="hint">默认 15,000 元，可按需修改</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="max-width:260px">
+        <label>养老金计发月数</label>
+        <select id="distributionMonths">
+          <option value="195">50 岁退休 — 195 个月</option>
+          <option value="170">55 岁退休 — 170 个月</option>
+          <option value="139" selected>60 岁退休 — 139 个月</option>
+          <option value="101">65 岁退休 — 101 个月</option>
+        </select>
+        <div class="hint">用于计算个人账户养老金</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="icon icon-cyan">&#x1F4C5;</span> 未来缴费规划
+    </div>
+    <div id="segments"></div>
+    <button class="btn-add" onclick="addSegment()">&#xFF0B; 添加缴费阶段</button>
+  </div>
+
+  <button class="btn-calc" onclick="calculate()">开始计算</button>
+  <div id="errorMsg" class="error-msg"></div>
+
+  <div id="resultSection" class="result-section">
+    <div class="card" style="margin-top:1.25rem">
+      <div class="card-title">
+        <span class="icon icon-green">&#x1F4B0;</span> 退休养老金预测
+      </div>
+      <div class="result-grid">
+        <div class="result-card blue">
+          <div class="label">基础养老金（月）</div>
+          <div class="value" id="resBasic">&mdash;</div>
+        </div>
+        <div class="result-card green">
+          <div class="label">个人账户养老金（月）</div>
+          <div class="value" id="resPersonal">&mdash;</div>
+        </div>
+        <div class="result-card cyan" style="grid-column: 1/-1">
+          <div class="label">预计每月退休养老金合计</div>
+          <div class="value" id="resTotal">&mdash;</div>
+        </div>
+      </div>
+      <div class="formula-box" id="formulaDetail"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon icon-amber">&#x1F4CA;</span> 灵活就业养老保险缴费预算
+      </div>
+      <div id="flexBudgetArea"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">社保养老金预测工具 · 仅供参考，实际金额以社保部门核定为准</div>
+
+<script>
+var segmentId = 0;
+
+function addSegment(skipSave) {
+  segmentId++;
+  var container = document.getElementById('segments');
+  var div = document.createElement('div');
+  div.className = 'segment-card';
+  div.id = 'seg-' + segmentId;
+  div.dataset.id = segmentId;
+  var sid = segmentId;
+  div.innerHTML =
+    '<div class="segment-header">' +
+      '<span class="segment-number">阶段 <span class="seg-idx"></span></span>' +
+      '<button class="btn-remove" onclick="removeSegment(' + sid + ')">&#x2715; 删除</button>' +
+    '</div>' +
+    '<div class="form-row">' +
+      '<div class="form-group" style="min-width:140px;flex:.6">' +
+        '<label>阶段名称</label>' +
+        '<input type="text" class="seg-name" placeholder="例如：灵活就业期">' +
+      '</div>' +
+      '<div class="form-group" style="min-width:120px;flex:.4">' +
+        '<label>是否灵活就业</label>' +
+        '<select class="seg-flex" onchange="onFlexChange(this)">' +
+          '<option value="否">否</option>' +
+          '<option value="是">是</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="form-group" style="min-width:100px;flex:.35">' +
+        '<label>持续月数</label>' +
+        '<input type="number" class="seg-months" placeholder="例如：24" min="1" step="1" inputmode="numeric">' +
+      '</div>' +
+    '</div>' +
+    '<div class="form-row">' +
+      '<div class="form-group">' +
+        '<label>该阶段社平工资（元/月）</label>' +
+        '<input type="number" class="seg-salary" placeholder="例如：12000" min="0" step="100" inputmode="numeric">' +
+      '</div>' +
+      '<div class="form-group coefficient-input-wrapper">' +
+        '<label>缴费系数</label>' +
+        '<input type="number" class="seg-coeff seg-coeff-input" placeholder="0.6 ~ 3" min="0.6" max="3" step="0.01" inputmode="decimal">' +
+        '<select class="seg-coeff seg-coeff-select" style="display:none">' +
+          '<option value="0.6">0.6</option>' +
+          '<option value="1" selected>1</option>' +
+          '<option value="3">3</option>' +
+        '</select>' +
+        '<div class="hint seg-coeff-hint" style="display:none">灵活就业仅可选 0.6 / 1 / 3</div>' +
+      '</div>' +
+    '</div>';
+  container.appendChild(div);
+  reindex();
+  if (!skipSave) saveData();
+}
+
+function removeSegment(id) {
+  var el = document.getElementById('seg-' + id);
+  if (el) el.remove();
+  reindex();
+  saveData();
+}
+
+function reindex() {
+  var cards = document.querySelectorAll('#segments .segment-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].querySelector('.seg-idx').textContent = i + 1;
+  }
+}
+
+function onFlexChange(sel) {
+  var card = sel.closest('.segment-card');
+  var inp = card.querySelector('.seg-coeff-input');
+  var slc = card.querySelector('.seg-coeff-select');
+  var hint = card.querySelector('.seg-coeff-hint');
+  if (sel.value === '是') {
+    inp.style.display = 'none';
+    slc.style.display = '';
+    hint.style.display = '';
+  } else {
+    inp.style.display = '';
+    slc.style.display = 'none';
+    hint.style.display = 'none';
+  }
+}
+
+function getSegments() {
+  var cards = document.querySelectorAll('#segments .segment-card');
+  var segs = [];
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var isFlex = c.querySelector('.seg-flex').value === '是';
+    var coeff;
+    if (isFlex) {
+      coeff = parseFloat(c.querySelector('.seg-coeff-select').value);
+    } else {
+      coeff = parseFloat(c.querySelector('.seg-coeff-input').value);
+    }
+    segs.push({
+      index: i + 1,
+      name: c.querySelector('.seg-name').value.trim(),
+      isFlex: isFlex,
+      months: parseInt(c.querySelector('.seg-months').value) || 0,
+      salary: parseFloat(c.querySelector('.seg-salary').value) || 0,
+      coefficient: coeff
+    });
+  }
+  return segs;
+}
+
+function fmt(n) {
+  return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calculate() {
+  var errEl = document.getElementById('errorMsg');
+  errEl.className = 'error-msg';
+  errEl.textContent = '';
+
+  var paidMonths = parseInt(document.getElementById('paidMonths').value);
+  var paidCoeff = parseFloat(document.getElementById('paidCoefficient').value);
+  var balance = parseFloat(document.getElementById('accountBalance').value);
+  var provSalary = parseFloat(document.getElementById('provincialSalary').value);
+  var distMonths = parseInt(document.getElementById('distributionMonths').value);
+
+  if (isNaN(paidMonths) || isNaN(paidCoeff) || isNaN(balance) || isNaN(provSalary)) {
+    errEl.textContent = '请填写所有必填的基本信息字段';
+    errEl.className = 'error-msg show';
+    return;
+  }
+
+  var segs = getSegments();
+  for (var i = 0; i < segs.length; i++) {
+    var s = segs[i];
+    if (!s.name || s.months <= 0 || s.salary <= 0 || isNaN(s.coefficient) || s.coefficient < 0.6 || s.coefficient > 3) {
+      errEl.textContent = '阶段 ' + s.index + ' 信息不完整或缴费系数不在 0.6~3 范围内，请检查';
+      errEl.className = 'error-msg show';
+      return;
+    }
+  }
+
+  var futureMonths = 0;
+  var futureWeightedSum = 0;
+  for (var i = 0; i < segs.length; i++) {
+    futureMonths += segs[i].months;
+    futureWeightedSum += segs[i].months * segs[i].coefficient;
+  }
+
+  var totalMonths = paidMonths + futureMonths;
+  var totalYears = totalMonths / 12;
+
+  var avgCoeff = totalMonths > 0
+    ? (paidMonths * paidCoeff + futureWeightedSum) / totalMonths
+    : 0;
+
+  var basicPension = provSalary * (1 + avgCoeff) / 2 * totalYears * 0.01;
+
+  var futurePersonalAccount = 0;
+  for (var i = 0; i < segs.length; i++) {
+    futurePersonalAccount += segs[i].months * segs[i].salary * segs[i].coefficient * 0.08;
+  }
+  var totalAccount = balance + futurePersonalAccount;
+  var personalPension = totalAccount / distMonths;
+
+  var totalPension = basicPension + personalPension;
+
+  document.getElementById('resBasic').innerHTML = fmt(basicPension) + ' <span class="unit">元</span>';
+  document.getElementById('resPersonal').innerHTML = fmt(personalPension) + ' <span class="unit">元</span>';
+  document.getElementById('resTotal').innerHTML = fmt(totalPension) + ' <span class="unit">元</span>';
+
+  var segDetail = [];
+  for (var i = 0; i < segs.length; i++) {
+    segDetail.push(segs[i].months + '&times;' + segs[i].coefficient);
+  }
+
+  document.getElementById('formulaDetail').innerHTML =
+    '<strong>计算明细</strong><br>' +
+    '累计缴费月数 = ' + paidMonths + '（已缴）+ ' + futureMonths + '（未来）= <strong>' + totalMonths + ' 个月（' + fmt(totalYears) + ' 年）</strong><br>' +
+    '综合平均缴费系数 = (' + paidMonths + ' &times; ' + paidCoeff + ' + ' + segDetail.join(' + ') + ') &divide; ' + totalMonths + ' = <strong>' + fmt(avgCoeff) + '</strong><br>' +
+    '基础养老金 = ' + fmt(provSalary) + ' &times; (1 + ' + fmt(avgCoeff) + ') &divide; 2 &times; ' + fmt(totalYears) + ' &times; 1% = <strong>' + fmt(basicPension) + ' 元</strong><br>' +
+    '个人账户合计 = ' + fmt(balance) + '（现有）+ ' + fmt(futurePersonalAccount) + '（未来 8% 入账）= <strong>' + fmt(totalAccount) + ' 元</strong><br>' +
+    '个人账户养老金 = ' + fmt(totalAccount) + ' &divide; ' + distMonths + ' = <strong>' + fmt(personalPension) + ' 元</strong>';
+
+  var flexSegs = [];
+  for (var i = 0; i < segs.length; i++) {
+    if (segs[i].isFlex) flexSegs.push(segs[i]);
+  }
+  var budgetArea = document.getElementById('flexBudgetArea');
+
+  if (flexSegs.length === 0) {
+    budgetArea.innerHTML = '<p style="color:var(--text-secondary);font-size:.9rem;text-align:center;padding:1rem 0;">未来规划中无灵活就业阶段</p>';
+  } else {
+    var totalBudget = 0;
+    var rows = '';
+    for (var i = 0; i < flexSegs.length; i++) {
+      var fs = flexSegs[i];
+      var monthlyCost = fs.salary * fs.coefficient * 0.24;
+      var segTotal = monthlyCost * fs.months;
+      totalBudget += segTotal;
+      rows +=
+        '<tr>' +
+          '<td>' + fs.name + '</td>' +
+          '<td class="text-right">' + fs.months + '</td>' +
+          '<td class="text-right">' + fmt(fs.salary) + '</td>' +
+          '<td class="text-right">' + fs.coefficient + '</td>' +
+          '<td class="text-right">' + fmt(monthlyCost) + '</td>' +
+          '<td class="text-right">' + fmt(segTotal) + '</td>' +
+        '</tr>';
+    }
+    budgetArea.innerHTML =
+      '<div class="result-grid" style="margin-bottom:1rem">' +
+        '<div class="result-card amber" style="grid-column:1/-1">' +
+          '<div class="label">灵活就业养老保险缴费总预算</div>' +
+          '<div class="value" style="color:#d97706">' + fmt(totalBudget) + ' <span class="unit">元</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="overflow-x:auto">' +
+      '<table class="detail-table">' +
+        '<thead><tr>' +
+          '<th>阶段</th><th class="text-right">月数</th><th class="text-right">社平工资</th>' +
+          '<th class="text-right">系数</th><th class="text-right">月缴费</th><th class="text-right">小计</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows +
+          '<tr class="total-row">' +
+            '<td colspan="5">合计</td>' +
+            '<td class="text-right">' + fmt(totalBudget) + ' 元</td>' +
+          '</tr>' +
+        '</tbody>' +
+      '</table>' +
+      '</div>' +
+      '<div class="formula-box" style="margin-top:.75rem">' +
+        '<strong>计算公式</strong>：灵活就业月缴费 = 社平工资 &times; 缴费系数 &times; 24%' +
+      '</div>';
+  }
+
+  document.getElementById('resultSection').className = 'result-section visible';
+  document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+var STORAGE_KEY = 'pension_tool_data';
+
+function saveData() {
+  var data = {
+    paidMonths: document.getElementById('paidMonths').value,
+    paidCoefficient: document.getElementById('paidCoefficient').value,
+    accountBalance: document.getElementById('accountBalance').value,
+    provincialSalary: document.getElementById('provincialSalary').value,
+    distributionMonths: document.getElementById('distributionMonths').value,
+    segments: []
+  };
+  var cards = document.querySelectorAll('#segments .segment-card');
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var isFlex = c.querySelector('.seg-flex').value === '是';
+    data.segments.push({
+      name: c.querySelector('.seg-name').value,
+      isFlex: isFlex,
+      months: c.querySelector('.seg-months').value,
+      salary: c.querySelector('.seg-salary').value,
+      coeffInput: c.querySelector('.seg-coeff-input').value,
+      coeffSelect: c.querySelector('.seg-coeff-select').value
+    });
+  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function loadData() {
+  var raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch(e) {}
+  if (!raw) { addSegment(); return; }
+  var data;
+  try { data = JSON.parse(raw); } catch(e) { addSegment(); return; }
+
+  if (data.paidMonths) document.getElementById('paidMonths').value = data.paidMonths;
+  if (data.paidCoefficient) document.getElementById('paidCoefficient').value = data.paidCoefficient;
+  if (data.accountBalance) document.getElementById('accountBalance').value = data.accountBalance;
+  if (data.provincialSalary) document.getElementById('provincialSalary').value = data.provincialSalary;
+  if (data.distributionMonths) document.getElementById('distributionMonths').value = data.distributionMonths;
+
+  if (data.segments && data.segments.length > 0) {
+    for (var i = 0; i < data.segments.length; i++) {
+      addSegment(true);
+      var cards = document.querySelectorAll('#segments .segment-card');
+      var card = cards[cards.length - 1];
+      var seg = data.segments[i];
+      card.querySelector('.seg-name').value = seg.name || '';
+      card.querySelector('.seg-flex').value = seg.isFlex ? '是' : '否';
+      card.querySelector('.seg-months').value = seg.months || '';
+      card.querySelector('.seg-salary').value = seg.salary || '';
+      card.querySelector('.seg-coeff-input').value = seg.coeffInput || '';
+      card.querySelector('.seg-coeff-select').value = seg.coeffSelect || '1';
+      onFlexChange(card.querySelector('.seg-flex'));
+    }
+  } else {
+    addSegment();
+  }
+}
+
+document.addEventListener('input', function() { saveData(); });
+document.addEventListener('change', function() { saveData(); });
+
+loadData();
+</script>
+</body>
+</html>
